@@ -1,0 +1,130 @@
+# MT4 Bot Reverse Engineering - Configuration
+
+# إعدادات MT4
+mt4:
+  # اسم نافذة MT4 (يمكن أن يكون جزء من الاسم)
+  window_title: "MetaTrader 4"
+  # الزوج المُراقَب
+  symbol: "EURUSD"
+  # الإطار الزمني
+  timeframe: "M15"
+
+# إعدادات الالتقاط
+capture:
+  # الفاصل الزمني بين كل screenshot (بالثواني)
+  interval: 1
+  # حفظ الصور
+  save_screenshots: true
+  # مسار حفظ الصور
+  screenshots_path: "./data/screenshots"
+  # جودة الصورة (1-100)
+  quality: 95
+
+# إعدادات Claude Vision API
+claude:
+  # API Key (ضعه في متغير بيئة ANTHROPIC_API_KEY)
+  api_key_env: "ANTHROPIC_API_KEY"
+  # الموديل
+  model: "claude-sonnet-4-20250514"
+  # الحد الأقصى للـ tokens
+  max_tokens: 4096
+
+# المؤشرات الفنية المُراقَبة
+indicators:
+  # المتوسطات المتحركة
+  moving_averages:
+    - type: "SMA"
+      periods: [5, 10, 20, 50, 100, 200]
+    - type: "EMA"
+      periods: [5, 10, 20, 50, 100, 200]
+
+  # مؤشرات الزخم
+  momentum:
+    - name: "RSI"
+      period: 14
+    - name: "Stochastic"
+      k_period: 14
+      d_period: 3
+    - name: "CCI"
+      period: 20
+    - name: "Williams_R"
+      period: 14
+    - name: "MOM"
+      period: 10
+
+  # مؤشرات الاتجاه
+  trend:
+    - name: "MACD"
+      fast: 12
+      slow: 26
+      signal: 9
+    - name: "ADX"
+      period: 14
+    - name: "Parabolic_SAR"
+      step: 0.02
+      maximum: 0.2
+    - name: "Ichimoku"
+      tenkan: 9
+      kijun: 26
+      senkou: 52
+
+  # مؤشرات التذبذب
+  volatility:
+    - name: "Bollinger_Bands"
+      period: 20
+      std_dev: 2
+    - name: "ATR"
+      period: 14
+    - name: "Keltner_Channel"
+      period: 20
+
+  # مؤشرات الحجم
+  volume:
+    - name: "OBV"
+    - name: "MFI"
+      period: 14
+    - name: "VWAP"
+
+  # أنماط الشموع
+  candlestick_patterns:
+    - "Doji"
+    - "Hammer"
+    - "Engulfing"
+    - "Morning_Star"
+    - "Evening_Star"
+    - "Three_White_Soldiers"
+    - "Three_Black_Crows"
+    - "Harami"
+    - "Piercing"
+    - "Dark_Cloud"
+
+# إعدادات تحليل الأنماط
+pattern_analysis:
+  # الحد الأدنى من الصفقات للتحليل
+  min_trades: 10
+  # مستوى الثقة المطلوب
+  confidence_threshold: 0.7
+  # فحص correlation
+  correlation_threshold: 0.6
+
+# إعدادات توليد الكود
+code_generation:
+  # اسم الـ EA
+  ea_name: "ReversedBot"
+  # إضافة تعليقات توضيحية
+  add_comments: true
+  # اللغة
+  language: "MQ4"
+
+# إعدادات قاعدة البيانات
+database:
+  # نوع قاعدة البيانات
+  type: "sqlite"
+  # مسار الملف
+  path: "./data/trades.db"
+
+# إعدادات اللوج
+logging:
+  level: "INFO"
+  file: "./logs/reverse_engineer.log"
+  console: true

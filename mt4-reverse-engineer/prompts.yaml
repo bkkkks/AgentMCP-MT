@@ -1,0 +1,112 @@
+# ============================================
+# MT4 Reverse Engineer - AI Prompts
+# ============================================
+
+# تحليل صورة الشاشة
+screen_analysis: |
+  أنت محلل تداول خبير. حلل صورة شاشة MT4 هذه واستخرج:
+  1. الصفقات المفتوحة (النوع، السعر، SL، TP)
+  2. المؤشرات الظاهرة وقيمها
+  3. حالة السوق الحالية
+
+  أجب بصيغة JSON فقط.
+
+# تحليل سبب فتح صفقة
+entry_analysis: |
+  بناءً على المؤشرات التالية، لماذا فتح البوت صفقة {trade_type}؟
+
+  المؤشرات:
+  - RSI: {rsi}
+  - MACD: {macd}
+  - ATR: {atr}
+  - Bollinger %: {bb_percent}
+
+  السعر: {price}
+  SL: {sl}
+  TP: {tp}
+
+  حلل واعطني السبب الأكثر احتمالاً.
+
+# تحليل سبب تغيير SL
+sl_change_analysis: |
+  البوت غيّر Stop Loss من {old_sl} إلى {new_sl}.
+
+  نوع الصفقة: {trade_type}
+  السعر الحالي: {price}
+  الربح الحالي: {profit}
+
+  المؤشرات:
+  - RSI: {rsi}
+  - ATR: {atr}
+
+  ما هو السبب الأكثر احتمالاً؟
+  الخيارات:
+  1. Trailing Stop
+  2. Breakeven
+  3. بناءً على ATR
+  4. إشارة انعكاس
+  5. آخر
+
+# تحليل سبب تغيير TP
+tp_change_analysis: |
+  البوت غيّر Take Profit من {old_tp} إلى {new_tp}.
+
+  نوع الصفقة: {trade_type}
+  السعر الحالي: {price}
+  الربح الحالي: {profit}
+
+  المؤشرات:
+  - RSI: {rsi}
+  - MACD: {macd}
+
+  هل هذا:
+  1. توسيع الهدف (الاتجاه مستمر)
+  2. تقليص الهدف (إشارة انعكاس)
+  3. بناءً على مستوى مقاومة/دعم
+  4. آخر
+
+# تحليل الأنماط المكتشفة
+pattern_summary: |
+  بناءً على {total_trades} صفقة:
+
+  أنماط الدخول:
+  {entry_patterns}
+
+  أنماط SL:
+  {sl_patterns}
+
+  أنماط TP:
+  {tp_patterns}
+
+  لخص استراتيجية البوت في 5 نقاط.
+
+# توليد كود MQ4
+code_generation: |
+  بناءً على الأنماط التالية، أنشئ كود MQ4:
+
+  شروط الدخول:
+  {entry_conditions}
+
+  إدارة SL:
+  {sl_management}
+
+  إدارة TP:
+  {tp_management}
+
+  أنشئ كود MQ4 كامل وقابل للتشغيل.
+
+# مقارنة النتائج
+comparison_analysis: |
+  قارن بين نتائج البوت الأصلي والمُولّد:
+
+  الأصلي:
+  - الصفقات: {original_trades}
+  - الربح: {original_profit}
+  - Win Rate: {original_winrate}
+
+  المُولّد:
+  - الصفقات: {generated_trades}
+  - الربح: {generated_profit}
+  - Win Rate: {generated_winrate}
+
+  ما هي الفجوات؟ وكيف نحسّن؟
