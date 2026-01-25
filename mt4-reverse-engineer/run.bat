@@ -20,14 +20,14 @@ echo ┌────────────────────────
 echo │  اختر العملية:                                                       │
 echo ├──────────────────────────────────────────────────────────────────────┤
 echo │                                                                      │
-echo │   [1] 🤖 ULTIMATE AGENT - الوكيل الذكي الكامل (مُوصى به)            │
-echo │       → يراقب، يحلل، يفهم، يولّد، يختبر، ويحسّن تلقائياً            │
+echo │   [1] 🧠 CLAUDE AGENT - وكيل ذكي مع Claude (الأفضل)                   │
+echo │       → يفكر ويقرر بنفسه - يستخدم Claude API                        │
 echo │                                                                      │
-echo │   [2] 📺 FULL DASHBOARD - لوحة تحكم كاملة                           │
-echo │       → مع إمكانية تحديد نسبة التشابه المطلوبة                       │
+echo │   [2] 🤖 PIPELINE AGENT - خطوات تلقائية                             │
+echo │       → يراقب، يحلل، يفهم، يولّد، يختبر، ويحسّن                     │
 echo │                                                                      │
-echo │   [3] 🌐 WEB DASHBOARD - لوحة ويب (الأفضل)                           │
-echo │       → تفتح في المتصفح - أجمل وأوضح - فيها رسومات                  │
+echo │   [3] 🌐 WEB DASHBOARD - لوحة ويب                                    │
+echo │       → تفتح في المتصفح - أجمل وأوضح                                │
 echo │                                                                      │
 echo ├──────────────────────────────────────────────────────────────────────┤
 echo │   [4] 👁️  المراقبة فقط (Monitor)                                    │
@@ -64,43 +64,43 @@ goto menu
 :ultimate
 echo.
 echo ══════════════════════════════════════════════════════════════════════
-echo   🤖 ULTIMATE AGENT - الوكيل الذكي الكامل
+echo   🧠 CLAUDE AGENT - الوكيل الذكي مع Claude
 echo
-echo   ✨ ما يفعله الوكيل:
+echo   ✨ كيف يعمل:
 echo   ══════════════════════════════════════════════════════════════════════
-echo   1. 👁️  يراقب ملف اللوج من TradeLogger
-echo   2. 🔬 يحلل كل قرار ويفهم السبب (لماذا غيّر SL/TP؟)
-echo   3. 🔍 يكتشف الأنماط (Trailing Stop, Breakeven, ATR-based...)
-echo   4. 🔨 يولّد كود MQ4 بناءً على الأنماط
-echo   5. 📊 يختبر الكود على نفس البيانات
-echo   6. 📈 يقارن النتائج ويحسّن تلقائياً
-echo   7. 🔄 يكرر حتى الوصول لنسبة التشابه المطلوبة
+echo   Claude يفكر ويقرر بنفسه:
+echo   - "أشوف الصفقات... Win Rate منخفض..."
+echo   - "خلني أغيّر RSI threshold من 30 إلى 25"
+echo   - "النتيجة أفضل! خلني أجرب Trailing أقصر"
 echo
-echo   📋 تأكد من:
-echo   - MT4 Strategy Tester يعمل
-echo   - TradeLogger.mq4 مُفعّل مع البوت الأصلي
+echo   📋 متطلبات:
+echo   - ANTHROPIC_API_KEY في ملف .env
+echo   - TradeLogger.mq4 يعمل مع البوت
 echo
 echo   اضغط Ctrl+C للإيقاف
 echo ══════════════════════════════════════════════════════════════════════
 echo.
-python src/ultimate_agent.py
+python src/claude_agent.py
 goto menu
 
 :fulldash
 echo.
 echo ══════════════════════════════════════════════════════════════════════
-echo   📺 FULL DASHBOARD - لوحة التحكم الكاملة
+echo   🤖 PIPELINE AGENT - خطوات تلقائية
 echo
-echo   ✨ المميزات:
-echo   - تحديد نسبة التشابه المطلوبة
-echo   - متابعة كل مرحلة
-echo   - عرض القرارات والأسباب
-echo   - عرض الأنماط المكتشفة
+echo   ✨ المراحل:
+echo   1. Monitor  - مراقبة اللوج
+echo   2. Analyze  - تحليل القرارات
+echo   3. Detect   - اكتشاف الأنماط
+echo   4. Generate - توليد MQ4
+echo   5. Test     - اختبار على MT4
+echo   6. Compare  - مقارنة النتائج
+echo   7. Improve  - تحسين وتكرار
 echo
-echo   اضغط Ctrl+C للخروج
+echo   اضغط Ctrl+C للإيقاف
 echo ══════════════════════════════════════════════════════════════════════
 echo.
-python src/full_dashboard.py
+python src/ultimate_agent.py
 goto menu
 
 :livedash

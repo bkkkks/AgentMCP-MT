@@ -1241,6 +1241,31 @@ int OpenTrade(int type, double sl, double tp)
 
         return gaps
 
+    def _get_original_stats(self) -> Dict[str, Any]:
+        """الحصول على إحصائيات البوت الأصلي من اللوج"""
+        stats = {
+            'total_trades': self.state.total_trades,
+            'sl_changes': self.state.sl_changes,
+            'tp_changes': self.state.tp_changes,
+            'win_rate': 0.5
+        }
+
+        # محاولة حساب Win Rate من القرارات
+        if self.state.decisions:
+            close_decisions = [d for d in self.state.decisions if d.action.startswith('CLOSE')]
+            if close_decisions:
+                wins = sum(1 for d in close_decisions if d.profit > 0)
+                stats['win_rate'] = wins / len(close_decisions)
+
+        # من log_analyzer إذا متوفر
+        if self.log_analyzer and hasattr(self.log_analyzer, 'trades'):
+            trades = self.log_analyzer.trades
+            if trades:
+                wins = sum(1 for t in trades.values() if hasattr(t, 'profit') and t.profit > 0)
+                stats['win_rate'] = wins / len(trades) if trades else 0.5
+
+        return stats
+
     def find_log_file(self) -> Optional[Path]:
         """البحث عن ملف اللوج"""
         # المسارات الشائعة
