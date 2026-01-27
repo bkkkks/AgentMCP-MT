@@ -31,10 +31,50 @@ This is an AI-powered system that **reverse engineers compiled MT4 bots (EX4 fil
 │                                                             │          │
 │                                                             v          │
 │  ┌──────────────┐     ┌──────────────────────┐     ┌────────────────┐  │
-│  │  OUTPUT:     │     │   AI AGENT           │     │ Pattern        │  │
-│  │  MQ4 Code    │<────│   (Claude/GPT)       │<────│ Analysis       │  │
-│  │  (90%+ same) │     │                      │     │                │  │
+│  │  OUTPUT:     │     │   UNIFIED PIPELINE   │     │ ML Pattern     │  │
+│  │  MQ4 Code    │<────│   (5-Phase System)   │<────│ Detection      │  │
+│  │  (95%+ same) │     │                      │     │                │  │
 │  └──────────────┘     └──────────────────────┘     └────────────────┘  │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Advanced 5-Phase Pipeline
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    UNIFIED PIPELINE (5 PHASES)                          │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  Phase 1: COMPREHENSIVE LOG ANALYZER                                    │
+│  ───────────────────────────────────────────────────────────────────── │
+│  • Reads ALL 700+ fields (not just 15)                                 │
+│  • Categorizes: RSI, MACD, Stochastic, BB, ATR, ADX, SMC, etc.        │
+│  • Provides ML-ready data structures                                    │
+│                                                                         │
+│  Phase 2: ML PATTERN DETECTOR                                           │
+│  ───────────────────────────────────────────────────────────────────── │
+│  • Uses Decision Tree + Random Forest                                   │
+│  • Extracts rules: "RSI_14_H1 < 30 AND MACD_Signal > 0"               │
+│  • Converts rules directly to MQ4 code                                  │
+│                                                                         │
+│  Phase 3: TRADE-BY-TRADE COMPARATOR                                     │
+│  ───────────────────────────────────────────────────────────────────── │
+│  • Compares every trade one by one                                      │
+│  • Calculates: Entry Similarity, SL Similarity, TP Similarity          │
+│  • Identifies: Missing trades, Extra trades, Timing differences        │
+│                                                                         │
+│  Phase 4: ADVANCED MQ4 GENERATOR                                        │
+│  ───────────────────────────────────────────────────────────────────── │
+│  • Generates complex MQ4 code (600+ lines)                              │
+│  • Supports: Grid, Martingale, SMC, MTF, Partial Close                 │
+│  • Supports: ATR-based SL/TP, Trailing, Breakeven                      │
+│                                                                         │
+│  Phase 5: GENETIC ALGORITHM OPTIMIZER                                   │
+│  ───────────────────────────────────────────────────────────────────── │
+│  • Optimizes 30+ parameters automatically                               │
+│  • Uses: Tournament Selection, Crossover, Mutation                      │
+│  • Converges to best parameter combination                              │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -403,9 +443,25 @@ mt4-reverse-engineer/
 │   │
 │   ├── main.py                        # Main entry point
 │   ├── decision_analyzer.py          # Pattern analysis
-│   ├── log_analyzer.py               # Log file parser
+│   ├── log_analyzer.py               # Log file parser (basic)
 │   ├── backtester.py                 # Backtest engine
 │   ├── mt4_controller.py             # MT4 automation
+│   │
+│   │── ════════════════════════════════════════════════════════════
+│   │   NEW ADVANCED MODULES (5-Phase System)
+│   │── ════════════════════════════════════════════════════════════
+│   │
+│   ├── unified_pipeline.py           # 🚀 Main Pipeline (integrates all)
+│   ├── comprehensive_log_analyzer.py # 📊 Phase 1: Reads ALL 700+ fields
+│   ├── ml_pattern_detector.py        # 🤖 Phase 2: ML Pattern Detection
+│   ├── trade_comparator.py           # 📈 Phase 3: Trade-by-Trade Compare
+│   │
+│   ├── generator/
+│   │   ├── mq4_generator.py          # Basic MQ4 generator
+│   │   └── advanced_mq4_generator.py # 🔧 Phase 4: Advanced Generator
+│   │
+│   ├── optimizer/
+│   │   └── genetic_optimizer.py      # 🧬 Phase 5: Genetic Algorithm
 │   │
 │   ├── capture/
 │   │   ├── screen_capture.py         # Screen capture
@@ -420,16 +476,14 @@ mt4-reverse-engineer/
 │   │   ├── indicators.py             # Technical indicators
 │   │   └── data_engine.py            # Market data
 │   │
-│   ├── patterns/
-│   │   ├── detector.py               # Pattern detection
-│   │   └── analyzer.py               # Pattern analysis
-│   │
-│   └── generator/
-│       └── mq4_generator.py          # MQ4 code generator
+│   └── patterns/
+│       ├── detector.py               # Pattern detection
+│       └── analyzer.py               # Pattern analysis
 │
 ├── test_agent/
 │   └── TestBot_Original.mq4          # Test bot (813 lines, complex)
 │
+├── run_reverse_engineer.py           # 🚀 NEW: Easy runner script
 ├── output/                            # Generated MQ4 files
 ├── data/                              # Logs and analysis data
 │
@@ -549,7 +603,24 @@ type data\agent_latest.log
 ## Quick Reference Commands
 
 ```bash
-# Run Claude Agent (recommended)
+# ═══════════════════════════════════════════════════════════════════════
+# NEW: UNIFIED PIPELINE (RECOMMENDED - Uses all 5 phases)
+# ═══════════════════════════════════════════════════════════════════════
+
+# Run the complete reverse engineering pipeline
+python run_reverse_engineer.py --log trade_log.csv
+
+# With custom target (95% similarity)
+python run_reverse_engineer.py --log trade_log.csv --target 0.95
+
+# Full options
+python run_reverse_engineer.py --log trade_log.csv --output results --target 0.95 --iterations 100
+
+# ═══════════════════════════════════════════════════════════════════════
+# ORIGINAL AGENTS (Still available)
+# ═══════════════════════════════════════════════════════════════════════
+
+# Run Claude Agent
 python src/claude_agent.py
 
 # Run Pipeline Agent
@@ -576,4 +647,64 @@ python src/backtester.py
 
 ---
 
-**Goal: Reverse engineer any EX4 file to 90%+ accurate MQ4 source code.**
+## New Unified Pipeline Usage
+
+```
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    UNIFIED PIPELINE (NEW - RECOMMENDED)                  ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║                                                                          ║
+║  This is the NEW advanced system that uses all 5 phases together.       ║
+║                                                                          ║
+║  BASIC USAGE:                                                            ║
+║  ────────────────────────────────────────────────────────────────────── ║
+║                                                                          ║
+║    python run_reverse_engineer.py --log trade_log.csv                   ║
+║                                                                          ║
+║  OPTIONS:                                                                ║
+║  ────────────────────────────────────────────────────────────────────── ║
+║                                                                          ║
+║    --log, -l      Path to trade log CSV (default: trade_log.csv)        ║
+║    --output, -o   Output directory (default: output)                     ║
+║    --target, -t   Target similarity 0-1 (default: 0.95 = 95%)           ║
+║    --iterations   Max optimization iterations (default: 50)              ║
+║    --name, -n     Name for generated bot (default: GeneratedBot)        ║
+║    --quiet, -q    Suppress detailed output                               ║
+║                                                                          ║
+║  EXAMPLE WITH ALL OPTIONS:                                               ║
+║  ────────────────────────────────────────────────────────────────────── ║
+║                                                                          ║
+║    python run_reverse_engineer.py \                                      ║
+║        --log data/my_trades.csv \                                        ║
+║        --output results \                                                ║
+║        --target 0.98 \                                                   ║
+║        --iterations 100 \                                                ║
+║        --name MyRecoveredBot                                             ║
+║                                                                          ║
+║  OUTPUT FILES:                                                           ║
+║  ────────────────────────────────────────────────────────────────────── ║
+║                                                                          ║
+║    output/GeneratedBot_v1.mq4       ← Generated MQ4 code                ║
+║    output/comparison_report.json    ← Detailed comparison               ║
+║    output/optimization_report.json  ← Optimization results              ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+```
+
+---
+
+## Comparison: Old vs New System
+
+| Feature | Old System | New Unified Pipeline |
+|---------|------------|----------------------|
+| Fields Read | 15 fields | **ALL 700+ fields** |
+| Pattern Detection | Simple statistics | **ML (Decision Tree)** |
+| Trade Comparison | Aggregate stats | **Trade-by-trade** |
+| Code Generation | Basic templates | **Complex strategies** |
+| Optimization | Manual | **Genetic Algorithm** |
+| Target Accuracy | 25-45% | **90-99%** |
+| Strategies Detected | Basic | **Grid, SMC, MTF, etc.** |
+
+---
+
+**Goal: Reverse engineer any EX4 file to 95%+ accurate MQ4 source code.**

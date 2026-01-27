@@ -1,13 +1,22 @@
 """
 MT4 Strategy Backtester
 اختبار الاستراتيجية على بيانات تاريخية
+
+Updated to integrate with the new 5-Phase Unified Pipeline:
+- Phase 1: ComprehensiveLogAnalyzer
+- Phase 2: MLPatternDetector
+- Phase 3: TradeComparator
+- Phase 4: AdvancedMQ4Generator
+- Phase 5: GeneticOptimizer
 """
 
 import asyncio
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
 from pathlib import Path
+import json
+import os
 
 import pandas as pd
 import numpy as np
@@ -17,9 +26,29 @@ from rich.panel import Panel
 from rich.progress import Progress, BarColumn, TextColumn
 from loguru import logger
 
-from src.market import MarketDataEngine, IndicatorCalculator
-from src.patterns.analyzer import StrategyAnalysisResult
-from src.vision.models import StrategyHypothesis
+# Try to import from src.market, fall back gracefully
+try:
+    from src.market import MarketDataEngine, IndicatorCalculator
+except ImportError:
+    MarketDataEngine = None
+    IndicatorCalculator = None
+
+try:
+    from src.patterns.analyzer import StrategyAnalysisResult
+    from src.vision.models import StrategyHypothesis
+except ImportError:
+    StrategyAnalysisResult = None
+    StrategyHypothesis = None
+
+# New imports for 5-Phase system
+try:
+    from src.ml_pattern_detector import MLPatternDetector, ExtractedRule
+    from src.trade_comparator import TradeComparator, ComparisonResult
+except ImportError:
+    MLPatternDetector = None
+    TradeComparator = None
+    ExtractedRule = None
+    ComparisonResult = None
 
 console = Console()
 
@@ -477,6 +506,309 @@ async def run_backtest_cli():
         )
 
         result.print_report()
+
+
+class MLBacktester(Backtester):
+    """
+    Extended Backtester that works with ML patterns from the 5-Phase system.
+
+    Integrates with:
+    - MLPatternDetector (Phase 2)
+    - TradeComparator (Phase 3)
+    - GeneticOptimizer (Phase 5)
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ml_patterns: List[Any] = []
+        self.trade_log: List[Dict] = []
+
+    def run_backtest_with_ml_patterns(
+        self,
+        buy_patterns: List[Any],
+        sell_patterns: List[Any],
+        sl_patterns: Optional[List[Any]] = None,
+        tp_patterns: Optional[List[Any]] = None,
+        parameters: Optional[Dict[str, float]] = None
+    ) -> BacktestResult:
+        """
+        Run backtest using ML-detected patterns.
+
+        Args:
+            buy_patterns: ExtractedRule list for buy entries
+            sell_patterns: ExtractedRule list for sell entries
+            sl_patterns: ExtractedRule list for stop loss
+            tp_patterns: ExtractedRule list for take profit
+            parameters: Optional parameter overrides
+
+        Returns:
+            BacktestResult with trade details
+        """
+        if self._data is None or self._data.empty:
+            console.print("[red]No data loaded[/red]")
+            return self._empty_result()
+
+        # Default parameters
+        params = {
+            'sl_pips': 50.0,
+            'tp_pips': 100.0,
+            'lot_size': 0.01,
+            'min_score': 2,
+        }
+        if parameters:
+            params.update(parameters)
+
+        console.print(f"[cyan]Running ML Backtest with {len(buy_patterns)} buy patterns, {len(sell_patterns)} sell patterns[/cyan]")
+
+        balance = self.initial_balance
+        self._trades = []
+        self._equity_curve = [balance]
+        self.trade_log = []
+
+        with Progress(
+            TextColumn("[progress.description]{task.description}"),
+            BarColumn(),
+            TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
+            console=console
+        ) as progress:
+            task = progress.add_task("ML Backtest...", total=len(self._data) - 100)
+
+            for i in range(100, len(self._data)):
+                row = self._data.iloc[i]
+                timestamp = row.name if hasattr(row, 'name') else datetime.now()
+                price = float(row['close'])
+
+                # Check current trade
+                if self._current_trade:
+                    closed = self._check_trade_exit(i, row, timestamp)
+                    if closed:
+                        self._trades.append(self._current_trade)
+                        balance += self._current_trade.profit_money
+                        self._log_trade_event('CLOSE', self._current_trade, timestamp, row)
+                        self._current_trade = None
+
+                # Look for new entry
+                if not self._current_trade:
+                    # Check buy patterns
+                    buy_score = self._evaluate_patterns(buy_patterns, i)
+                    sell_score = self._evaluate_patterns(sell_patterns, i)
+
+                    if buy_score >= params['min_score'] and buy_score > sell_score:
+                        sl = price - (params['sl_pips'] * 0.0001)
+                        tp = price + (params['tp_pips'] * 0.0001)
+
+                        self._current_trade = Trade(
+                            entry_time=timestamp,
+                            entry_price=price,
+                            trade_type='buy',
+                            lot_size=params['lot_size'],
+                            stop_loss=sl,
+                            take_profit=tp
+                        )
+                        self._log_trade_event('ENTRY', self._current_trade, timestamp, row)
+
+                    elif sell_score >= params['min_score'] and sell_score > buy_score:
+                        sl = price + (params['sl_pips'] * 0.0001)
+                        tp = price - (params['tp_pips'] * 0.0001)
+
+                        self._current_trade = Trade(
+                            entry_time=timestamp,
+                            entry_price=price,
+                            trade_type='sell',
+                            lot_size=params['lot_size'],
+                            stop_loss=sl,
+                            take_profit=tp
+                        )
+                        self._log_trade_event('ENTRY', self._current_trade, timestamp, row)
+
+                self._equity_curve.append(balance)
+                progress.update(task, advance=1)
+
+        # Close any open trade
+        if self._current_trade:
+            last_row = self._data.iloc[-1]
+            last_price = float(last_row['close'])
+            last_time = self._data.index[-1]
+            self._current_trade.close(last_time, last_price, "End of test")
+            self._trades.append(self._current_trade)
+            self._log_trade_event('CLOSE', self._current_trade, last_time, last_row)
+
+        result = BacktestResult(
+            strategy_name="ML Reversed Strategy",
+            symbol=self.symbol,
+            timeframe=self.timeframe,
+            start_date=self._data.index[0],
+            end_date=self._data.index[-1],
+            trades=self._trades,
+            equity_curve=self._equity_curve
+        )
+        result.calculate_statistics()
+
+        return result
+
+    def _evaluate_patterns(self, patterns: List[Any], index: int) -> int:
+        """Evaluate how many patterns match at this bar"""
+        score = 0
+
+        for pattern in patterns:
+            if self._check_pattern(pattern, index):
+                score += 1
+
+        return score
+
+    def _check_pattern(self, pattern: Any, index: int) -> bool:
+        """Check if a single pattern matches"""
+        if not hasattr(pattern, 'condition') or not pattern.condition:
+            return False
+
+        condition = pattern.condition
+
+        # Parse simple conditions like "RSI_14 < 30"
+        try:
+            parts = condition.replace('  ', ' ').split(' ')
+            if len(parts) >= 3:
+                indicator = parts[0]
+                operator = parts[1]
+                threshold = float(parts[2])
+
+                # Check if indicator exists in data
+                if indicator in self._data.columns:
+                    value = self._data.iloc[index][indicator]
+                    if pd.isna(value):
+                        return False
+
+                    if operator == '<':
+                        return value < threshold
+                    elif operator == '>':
+                        return value > threshold
+                    elif operator == '<=':
+                        return value <= threshold
+                    elif operator == '>=':
+                        return value >= threshold
+                    elif operator == '==':
+                        return abs(value - threshold) < 0.001
+        except:
+            pass
+
+        return False
+
+    def _check_trade_exit(self, index: int, row: pd.Series, timestamp: datetime) -> bool:
+        """Check if current trade should be closed"""
+        if not self._current_trade:
+            return False
+
+        if self._current_trade.trade_type == 'buy':
+            low = float(row['low'])
+            high = float(row['high'])
+
+            if self._current_trade.stop_loss and low <= self._current_trade.stop_loss:
+                self._current_trade.close(timestamp, self._current_trade.stop_loss, "SL")
+                return True
+            elif self._current_trade.take_profit and high >= self._current_trade.take_profit:
+                self._current_trade.close(timestamp, self._current_trade.take_profit, "TP")
+                return True
+        else:
+            high = float(row['high'])
+            low = float(row['low'])
+
+            if self._current_trade.stop_loss and high >= self._current_trade.stop_loss:
+                self._current_trade.close(timestamp, self._current_trade.stop_loss, "SL")
+                return True
+            elif self._current_trade.take_profit and low <= self._current_trade.take_profit:
+                self._current_trade.close(timestamp, self._current_trade.take_profit, "TP")
+                return True
+
+        return False
+
+    def _log_trade_event(self, event_type: str, trade: Trade, timestamp: datetime, row: pd.Series):
+        """Log trade event for comparison with original"""
+        event = {
+            'EventType': event_type,
+            'Time': timestamp.isoformat() if hasattr(timestamp, 'isoformat') else str(timestamp),
+            'Type': trade.trade_type.upper(),
+            'Price': trade.entry_price if event_type == 'ENTRY' else trade.exit_price,
+            'SL_Price': trade.stop_loss,
+            'TP_Price': trade.take_profit,
+            'Lots': trade.lot_size,
+        }
+
+        # Add indicator values if available
+        for col in ['RSI_14', 'MACD_Main', 'ATR_14', 'ADX_14']:
+            if col in row.index:
+                event[col] = row[col]
+
+        self.trade_log.append(event)
+
+    def export_trade_log(self, filepath: str) -> str:
+        """Export trade log for comparison"""
+        if not self.trade_log:
+            console.print("[yellow]No trades to export[/yellow]")
+            return ""
+
+        df = pd.DataFrame(self.trade_log)
+        df.to_csv(filepath, index=False)
+        console.print(f"[green]Exported {len(self.trade_log)} events to {filepath}[/green]")
+        return filepath
+
+    def get_fitness_score(self, result: BacktestResult) -> float:
+        """
+        Calculate fitness score for genetic algorithm.
+        Higher is better.
+        """
+        if result.total_trades == 0:
+            return 0.0
+
+        # Combine multiple metrics
+        score = 0.0
+
+        # Win rate component (0-30 points)
+        score += result.win_rate * 30
+
+        # Profit factor component (0-30 points)
+        pf = min(result.profit_factor, 3.0)  # Cap at 3
+        score += (pf / 3.0) * 30
+
+        # Drawdown penalty (0-20 points, lower is better)
+        dd_penalty = min(result.max_drawdown_pct / 50.0, 1.0)  # Cap at 50%
+        score += (1 - dd_penalty) * 20
+
+        # Trade count bonus (0-20 points)
+        trade_ratio = min(result.total_trades / 100, 1.0)  # Target 100 trades
+        score += trade_ratio * 20
+
+        return score
+
+    def _empty_result(self) -> BacktestResult:
+        """Return empty result"""
+        return BacktestResult(
+            strategy_name="Unknown",
+            symbol=self.symbol,
+            timeframe=self.timeframe,
+            start_date=datetime.now(),
+            end_date=datetime.now()
+        )
+
+
+def compare_backtests(original_log: str, generated_log: str) -> Optional[Any]:
+    """
+    Compare original bot trades with generated bot trades.
+    Uses TradeComparator from Phase 3.
+    """
+    if TradeComparator is None:
+        console.print("[yellow]TradeComparator not available[/yellow]")
+        return None
+
+    comparator = TradeComparator()
+    result = comparator.compare(original_log, generated_log)
+
+    if result:
+        console.print(f"\n[bold]Trade Comparison Results:[/bold]")
+        console.print(f"  Entry Similarity: {result.entry_similarity:.1%}")
+        console.print(f"  SL Similarity: {result.sl_similarity:.1%}")
+        console.print(f"  TP Similarity: {result.tp_similarity:.1%}")
+        console.print(f"  [bold]Overall: {result.overall_similarity:.1%}[/bold]")
+
+    return result
 
 
 if __name__ == "__main__":
